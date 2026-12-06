@@ -178,6 +178,11 @@ public class AssignmentTwo {
         ride.runCycle();
         ride.reopenAfterInspection();
 
+        // A ride with no operator must refuse to run, even with a visitor waiting.
+        Ride unmanned = new Ride("202", "Ghost Car", 2);
+        unmanned.addToLine(new Visitor("106", "Evan Xu", 22, "Fast Pass"));
+        unmanned.runCycle();
+
         Show show = new Show("301", "Magic Show", 3);
         show.assignOperator(host);
         // A show performs to an empty house and still counts as a cycle.
