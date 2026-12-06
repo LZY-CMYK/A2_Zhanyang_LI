@@ -250,14 +250,20 @@ public class AssignmentTwo {
         System.out.println("  Restored park contents:");
         restored.listAttractions();
 
-        // Compare restored waiting and served counts against the source.
+        // Compare restored waiting line, history and operator against the source.
         for (Attraction original : source.getAttractions()) {
             Attraction copy = restored.findById(original.getId());
             if (copy != null) {
+                String sourceOperator = original.getOperator() == null
+                        ? "(none)" : original.getOperator().getDisplayName();
+                String restoredOperator = copy.getOperator() == null
+                        ? "(none)" : copy.getOperator().getDisplayName();
                 System.out.println("  Check " + original.getId() + ": source waiting="
                         + original.waitingCount() + " restored waiting=" + copy.waitingCount()
                         + ", source served=" + original.historyCount()
-                        + " restored served=" + copy.historyCount());
+                        + " restored served=" + copy.historyCount()
+                        + ", source operator=" + sourceOperator
+                        + " restored operator=" + restoredOperator);
             }
         }
 
