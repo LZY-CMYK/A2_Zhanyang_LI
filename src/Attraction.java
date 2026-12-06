@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.Queue;
 
 /**
- * Shared backbone for every park attraction. A ride and a share the same
+ * Shared backbone for every park attraction. A ride and a show share the same
  * waiting line, served history, operator link and cycle machinery; only the
  * rule for whether a cycle may run differs, and that is supplied by each
  * subclass. This class cannot be instantiated directly: only a concrete
