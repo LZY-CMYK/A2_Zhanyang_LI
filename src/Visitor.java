@@ -1,5 +1,3 @@
-import java.util.Objects;
-
 /**
  * A visitor who queues for and takes part in an attraction. Two visitor
  * objects refer to the same person when they share the same ID, which lets
@@ -82,7 +80,8 @@ public class Visitor implements Comparable<Visitor> {
      */
     @Override
     public int compareTo(Visitor other) {
-        return Integer.compare(this.age, other.age);
+        // Negative if younger, positive if older, zero if the same age.
+        return this.age - other.age;
     }
 
     @Override
@@ -100,12 +99,12 @@ public class Visitor implements Comparable<Visitor> {
             return false;
         }
         Visitor other = (Visitor) o;
-        return Objects.equals(id, other.id);
+        return id.equals(other.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return id.hashCode();
     }
 
     /**

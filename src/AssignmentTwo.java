@@ -1,3 +1,6 @@
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -332,13 +335,13 @@ public class AssignmentTwo {
      * @param filePath corrupted file path
      */
     private static void writeBadBackup(String filePath) {
-        try (java.io.BufferedWriter writer = new java.io.BufferedWriter(
-                new java.io.FileWriter(filePath))) {
+        try (BufferedWriter writer = new BufferedWriter(
+                new FileWriter(filePath))) {
             writer.write("ATTR,Bogus,xx");
             writer.newLine();
             writer.write("SHOW,999,Broken Show,two,bad,fields");
             writer.newLine();
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
             System.out.println("  WARNING: Could not write bad backup: " + e.getMessage());
         }
     }

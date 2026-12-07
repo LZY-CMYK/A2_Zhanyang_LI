@@ -1,5 +1,3 @@
-import java.util.Objects;
-
 /**
  * A member of park staff who operates an attraction or carries out safety
  * inspections. Staff details are validated in the constructor and exposed
@@ -120,12 +118,12 @@ public class Staff {
             return false;
         }
         Staff other = (Staff) o;
-        return Objects.equals(id, other.id);
+        return id.equals(other.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return id.hashCode();
     }
 
     /**

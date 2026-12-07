@@ -1,8 +1,6 @@
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -21,8 +19,8 @@ public class ConcurrentParkRunner {
      * Runs the given attractions concurrently for the requested number of
      * cycles each, and waits until all tasks finish.
      *
-     * @param attractions            attractions to run
-     * @param cyclesPerAttraction    cycles each attraction should run
+     * @param attractions         attractions to run
+     * @param cyclesPerAttraction  cycles each attraction should run
      * @return total visitors served across the whole park
      */
     public int runConcurrently(List<Attraction> attractions, int cyclesPerAttraction) {
@@ -30,19 +28,21 @@ public class ConcurrentParkRunner {
 
         int threadCount = Math.max(1, attractions.size());
         ExecutorService pool = Executors.newFixedThreadPool(threadCount);
-        List<Future<Integer>> futures = new ArrayList<>();
 
         for (Attraction attraction : attractions) {
-            futures.add(pool.submit(() -> {
-                int servedBefore = attraction.seatsServed();
-                for (int cycle = 0; cycle < cyclesPerAttraction; cycle++) {
-                    attraction.runCycle();
+            // Each attraction runs as its own task on a worker thread.
+            pool.execute(new Runnable() {
+                @Override
+                public void run() {
+                    int servedBefore = attraction.seatsServed();
+                    for (int cycle = 0; cycle < cyclesPerAttraction; cycle++) {
+                        attraction.runCycle();
+                    }
+                    int servedThisTask = attraction.seatsServed() - servedBefore;
+                    // Atomic update prevents two threads from losing a shared count.
+                    parkTotal.addAndGet(servedThisTask);
                 }
-                int servedThisTask = attraction.seatsServed() - servedBefore;
-                // Atomic update prevents two threads from losing a shared count.
-                parkTotal.addAndGet(servedThisTask);
-                return servedThisTask;
-            }));
+            });
         }
 
         pool.shutdown();

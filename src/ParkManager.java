@@ -2,8 +2,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * Manages the whole collection of park attractions. Attractions are stored in
@@ -14,7 +12,7 @@ import java.util.Set;
 public class ParkManager {
 
     /** Attraction ID to attraction mapping for fast lookup. */
-    private final Map<String, Attraction> attractions = new HashMap<>();
+    private final HashMap<String, Attraction> attractions = new HashMap<>();
 
     /**
      * Registers an attraction in the park.
@@ -82,7 +80,7 @@ public class ParkManager {
      * @return number of distinct visitors
      */
     public int distinctVisitorCount() {
-        Set<Visitor> distinct = new HashSet<>();
+        HashSet<Visitor> distinct = new HashSet<>();
         for (Attraction attraction : attractions.values()) {
             distinct.addAll(attraction.getHistory());
         }

@@ -26,4 +26,10 @@ public class Show extends Attraction {
         // A show performs even when the queue is empty.
         return true;
     }
+
+    @Override
+    protected boolean isClosedForInspection() {
+        // A show cannot be inspected, so it is never closed.
+        return false;
+    }
 }

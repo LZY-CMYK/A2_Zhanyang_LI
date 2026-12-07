@@ -3,7 +3,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Queue;
 
 /**
@@ -35,12 +34,6 @@ public abstract class Attraction {
 
     /** Number of cycles run during the day. */
     private int cycleCount;
-
-    /** Whether the attraction is currently closed for inspection. */
-    private boolean closedForInspection;
-
-    /** Outcome of the latest inspection, if any. */
-    private String inspectionResult;
 
     /**
      * Shared constructor with validation.
@@ -78,6 +71,14 @@ public abstract class Attraction {
      * @return true if an empty queue still allows a cycle
      */
     protected abstract boolean mayRunOnEmptyQueue();
+
+    /**
+     * Whether this attraction is currently closed for inspection. A ride can be
+     * closed; a show cannot be inspected and so is never closed.
+     *
+     * @return true if the attraction is closed and cannot run
+     */
+    protected abstract boolean isClosedForInspection();
 
     // ----- Operator management (Part 2) -----
 
@@ -222,9 +223,19 @@ public abstract class Attraction {
      */
     public void displayHistoryByNameThenAge() {
         List<Visitor> sorted = new ArrayList<>(history);
-        Comparator<Visitor> byNameThenAge = Comparator
-                .comparing(Visitor::getName)
-                .thenComparingInt(Visitor::getAge);
+
+        // A Comparator that compares names first, then ages for ties.
+        Comparator<Visitor> byNameThenAge = new Comparator<Visitor>() {
+            @Override
+            public int compare(Visitor first, Visitor second) {
+                int nameResult = first.getName().compareTo(second.getName());
+                if (nameResult != 0) {
+                    return nameResult;
+                }
+                return first.getAge() - second.getAge();
+            }
+        };
+
         Collections.sort(sorted, byNameThenAge);
         System.out.println("  History for " + name + " sorted by name then age:");
         for (Visitor visitor : sorted) {
@@ -245,7 +256,7 @@ public abstract class Attraction {
         if (operator == null) {
             return refuse("no operator assigned");
         }
-        if (closedForInspection) {
+        if (isClosedForInspection()) {
             return refuse("closed for inspection");
         }
         if (!mayRunOnEmptyQueue() && waitingLine.isEmpty()) {
@@ -264,12 +275,12 @@ public abstract class Attraction {
             System.out.println("  " + getKind() + " " + name + " ran an empty performance (cycle "
                     + cycleCount + ").");
         } else {
-            StringBuilder names = new StringBuilder();
+            String names = "";
             for (Visitor visitor : servedThisCycle) {
                 if (names.length() > 0) {
-                    names.append(", ");
+                    names = names + ", ";
                 }
-                names.append(visitor.getName());
+                names = names + visitor.getName();
             }
             System.out.println("  " + getKind() + " " + name + " served "
                     + servedThisCycle.size() + " visitor(s): " + names
@@ -307,45 +318,6 @@ public abstract class Attraction {
      */
     public int getCycleCount() {
         return cycleCount;
-    }
-
-    // ----- Shared inspection state (used by Ride, which is Inspectable) -----
-
-    /** Marks the attraction closed for inspection. */
-    protected void closeForInspectionInternal() {
-        closedForInspection = true;
-    }
-
-    /** Reopens the attraction after inspection. */
-    protected void reopenAfterInspectionInternal() {
-        closedForInspection = false;
-    }
-
-    /**
-     * Records the inspection outcome.
-     *
-     * @param result inspection result
-     */
-    protected void recordInspectionResultInternal(String result) {
-        inspectionResult = result;
-    }
-
-    /**
-     * Reports whether the attraction is closed for inspection.
-     *
-     * @return true if closed
-     */
-    protected boolean isClosedInternal() {
-        return closedForInspection;
-    }
-
-    /**
-     * Returns the latest inspection result.
-     *
-     * @return inspection result text
-     */
-    protected String getInspectionResultInternal() {
-        return inspectionResult;
     }
 
     // ----- Getters -----

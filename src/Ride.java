@@ -6,6 +6,12 @@
  */
 public class Ride extends Attraction implements Inspectable {
 
+    /** Whether this ride is currently closed for inspection. */
+    private boolean closedForInspection;
+
+    /** Outcome of the latest inspection, if any. */
+    private String inspectionResult;
+
     /**
      * Constructs a ride.
      *
@@ -28,31 +34,36 @@ public class Ride extends Attraction implements Inspectable {
         return false;
     }
 
-    // ----- Inspectable contract, delegating to the shared inspection state -----
+    @Override
+    protected boolean isClosedForInspection() {
+        return closedForInspection;
+    }
+
+    // ----- Inspectable contract -----
 
     @Override
     public void closeForInspection() {
-        closeForInspectionInternal();
+        closedForInspection = true;
     }
 
     @Override
     public void reopenAfterInspection() {
-        reopenAfterInspectionInternal();
+        closedForInspection = false;
     }
 
     @Override
     public void recordInspectionResult(String result) {
-        recordInspectionResultInternal(result);
+        inspectionResult = result;
     }
 
     @Override
     public boolean isClosed() {
-        return isClosedInternal();
+        return closedForInspection;
     }
 
     @Override
     public String getInspectionResult() {
-        return getInspectionResultInternal();
+        return inspectionResult;
     }
 
     @Override
